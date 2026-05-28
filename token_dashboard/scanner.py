@@ -270,6 +270,11 @@ def scan_dir(projects_root: Union[str, Path], db_path: Union[str, Path]) -> dict
                 "INSERT OR REPLACE INTO files (path, mtime, bytes_read, scanned_at) VALUES (?, ?, ?, ?)",
                 (str(p), stat.st_mtime, sub["end_offset"], time.time()),
             )
+            # Commit per file so progress is durable: an interrupted walk
+            # (restart, parse error, crash) keeps already-scanned files, and
+            # the write lock is released between files so other writers
+            # (e.g. set_plan) are not blocked for the whole multi-minute scan.
+            conn.commit()
             totals["messages"] += sub["messages"]
             totals["tools"]    += sub["tools"]
             totals["files"]    += 1

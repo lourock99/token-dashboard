@@ -26,8 +26,19 @@ PRICING_JSON = Path(__file__).resolve().parent.parent / "pricing.json"
 
 EVENTS: "queue.Queue[dict]" = queue.Queue()
 
+# Serializes the only two writers (the /api/scan endpoint and the background
+# _scan_loop) so they never run scan_dir concurrently. SQLite WAL permits many
+# readers + one writer; two overlapping writers still raise "database is locked".
+_SCAN_LOCK = threading.Lock()
+
 MAX_POST_BYTES = 1_000_000  # 1 MB — we only accept tiny JSON bodies (plan, tip key)
 MAX_LIMIT = 1000
+
+
+def _locked_scan(projects_dir: str, db_path: str) -> dict:
+    """Run scan_dir under the shared write lock to avoid writer-vs-writer locks."""
+    with _SCAN_LOCK:
+        return scan_dir(projects_dir, db_path)
 
 
 def _send_json(handler, obj, status: int = 200) -> None:
@@ -142,7 +153,7 @@ def build_handler(db_path: str, projects_dir: str):
             if path == "/api/plan":
                 return _send_json(self, {"plan": get_plan(db_path), "pricing": pricing})
             if path == "/api/scan":
-                n = scan_dir(projects_dir, db_path)
+                n = _locked_scan(projects_dir, db_path)
                 return _send_json(self, n)
             if path == "/api/stream":
                 self.send_response(200)
@@ -193,7 +204,7 @@ def build_handler(db_path: str, projects_dir: str):
 def _scan_loop(db_path: str, projects_dir: str, interval: float = 30.0):
     while True:
         try:
-            n = scan_dir(projects_dir, db_path)
+            n = _locked_scan(projects_dir, db_path)
             if n["messages"] > 0:
                 EVENTS.put({"type": "scan", "n": n, "ts": time.time()})
         except Exception as e:
