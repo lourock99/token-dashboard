@@ -112,8 +112,12 @@ def _migrate_add_message_id(conn) -> None:
 
 @contextmanager
 def connect(path: Union[str, Path]):
-    conn = sqlite3.connect(path)
+    conn = sqlite3.connect(path, timeout=30.0)
     conn.row_factory = sqlite3.Row
+    # WAL lets the API's read queries run concurrently with the background
+    # scan loop's writes; busy_timeout avoids "database is locked" on contention.
+    conn.execute("PRAGMA journal_mode = WAL")
+    conn.execute("PRAGMA busy_timeout = 30000")
     conn.execute("PRAGMA foreign_keys = ON")
     try:
         yield conn
