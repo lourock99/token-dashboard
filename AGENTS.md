@@ -2,7 +2,7 @@
 
 Local offline dashboard for Claude Code token usage, costs, and session history (`~/.claude/projects/` -> `~/.claude/token-dashboard.db`).
 
-- Principles & context: `docs/PRODUCT.md`, `docs/DESIGN.md`, `docs/SECURITY.md`, `docs/KNOWN_LIMITATIONS.md`, `docs/inspiration.md`.
+- Principles, context, and feature map: `docs/PRODUCT.md`, `docs/DESIGN.md`, `docs/SECURITY.md`, `docs/KNOWN_LIMITATIONS.md`, `docs/FEATURE-MAP.md`, `docs/inspiration.md`.
 
 ## Commands
 ```bash
