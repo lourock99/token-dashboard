@@ -10,4 +10,5 @@ node_modules/
 !.claude/skills/
 .claude/skills/*
 !.claude/skills/verify
+!.claude/skills/verify-token-dashboard
 docs/superpowers/

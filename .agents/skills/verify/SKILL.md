@@ -15,3 +15,5 @@ Run everything from the repository root. Zero external Python dependencies and n
    - SSE `/api/stream` client disconnect and reconnect behavior.
    - Guardrails: keep tests and runtime 100% offline/local (no telemetry or remote network calls), keep zero third-party pip packages and no frontend build step, and pass all user-reachable SQLite values through `?` parameter binding.
 3. Report exactly what you ran and what it showed, including the exact error if any test or check failed.
+
+For scripted offline CLI and browser verification against synthetic fixtures, see `.agents/skills/verify-token-dashboard/SKILL.md`.
